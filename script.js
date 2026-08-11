@@ -22,16 +22,85 @@ function renderProducts() {
 }
 
 // Render cart list
-function renderCart() {}
+function renderCart() {
+  const cartList = document.getElementById("cart-list");
+
+  // Get cart from sessionStorage
+  const cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+
+  cartList.innerHTML = "";
+
+  cart.forEach((product) => {
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      ${product.name} - $${product.price}
+      <button class="remove-from-cart-btn" data-id="${product.id}">
+        Remove
+      </button>
+    `;
+
+    cartList.appendChild(li);
+  });
+}
 
 // Add item to cart
-function addToCart(productId) {}
+function addToCart(productId) {
+  let cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+
+  const product = products.find(
+    (product) => product.id === productId
+  );
+
+  if (product) {
+    cart.push(product);
+
+    sessionStorage.setItem("cart", JSON.stringify(cart));
+
+    renderCart();
+  }
+}
 
 // Remove item from cart
-function removeFromCart(productId) {}
+function removeFromCart(productId) {
+  let cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+
+  cart = cart.filter((product) => product.id !== productId);
+
+  sessionStorage.setItem("cart", JSON.stringify(cart));
+
+  renderCart();
+}
 
 // Clear cart
-function clearCart() {}
+function clearCart() {
+  sessionStorage.removeItem("cart");
+
+  renderCart();
+}
+
+// Handle Add to Cart buttons
+productList.addEventListener("click", function (event) {
+  if (event.target.classList.contains("add-to-cart-btn")) {
+    const productId = Number(event.target.dataset.id);
+
+    addToCart(productId);
+  }
+});
+
+// Handle Remove buttons
+document.getElementById("cart-list").addEventListener("click", function (event) {
+  if (event.target.classList.contains("remove-from-cart-btn")) {
+    const productId = Number(event.target.dataset.id);
+
+    removeFromCart(productId);
+  }
+});
+
+// Clear Cart button
+document
+  .getElementById("clear-cart-btn")
+  .addEventListener("click", clearCart);
 
 // Initial render
 renderProducts();
